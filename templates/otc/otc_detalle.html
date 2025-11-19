@@ -1,0 +1,116 @@
+{% extends "otc/base.html" %}
+{% load static %}
+{% block title %}Detalle OTC #{{ otc.id }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+  <h2>Detalle de OTC #{{ otc.id }}</h2>
+
+  <ul class="list-group mt-3">
+    <li class="list-group-item"><strong>Trabajo:</strong> {{ otc.nombre }}</li>
+    <li class="list-group-item"><strong>Cliente:</strong> {{ otc.cliente }}</li>
+    <li class="list-group-item"><strong>Ingreso:</strong> {{ otc.fecha_ingreso|date:"d/m/Y" }}</li>
+    <li class="list-group-item"><strong>Término:</strong> {{ otc.fecha_termino|date:"d/m/Y" }}</li>
+    <li class="list-group-item"><strong>Estado:</strong> {{ otc.estado }}</li>
+    <li class="list-group-item"><strong>Detalle Adicional:</strong> {{ otc.diagnostico_inicial }}</li>
+
+    <li class="list-group-item">
+      <strong>Actualizaciones:</strong>
+
+      {% if comentarios %}
+      <ul class="list-group mt-2">
+        {% for c in comentarios %}
+        <li class="list-group-item py-2">
+          <small class="text-muted">{{ c.usuario }} - {{ c.creado_en|date:"d M Y H:i" }}</small>
+          <p>{{ c.texto }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-muted mt-2">No hay actualizaciones aún.</p>
+      {% endif %}
+
+      <div class="mt-3">
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button name="guardar_comentario" class="btn btn-primary">Guardar</button>
+        </form>
+      </div>
+    </li>
+  </ul>
+
+  <!-- BOTONES DE ACCIÓN (igual a OTM) -->
+  <div class="mt-4 d-flex gap-2 flex-wrap mb-2">
+
+    {% if es_admin %}
+    <button class="btn btn-primary" onclick="abrirPopup('popupEditarOTC')">
+      Editar OTC
+    </button>
+    {% endif %}
+
+    {% if es_admin %}
+    <button class="btn btn-danger" onclick="abrirPopup('popupEliminarOTC')">
+      Eliminar OTC
+    </button>
+    {% endif %}
+
+    <a href="{% url 'tareas_otc' otc.id %}" class="btn btn-info">Tareas</a>
+    <a href="{% url 'materiales_otc' otc.id %}" class="btn btn-warning">Materiales</a>
+    
+  </div>
+<a href="{% url 'resumen_otc' otc.id %}" class="btn btn-secondary">Resumen</a>
+    <a href="{% url 'dashboard_otc' %}" class="btn btn-dark">Volver</a>
+</div>
+
+{% if es_admin %}
+
+<!-- POPUP EDITAR OTC -->
+<div class="popup-overlay" id="popupEditarOTC" style="display:none;">
+  <div class="popup-box" style="max-height:85vh; overflow-y:auto;">
+    <span class="popup-close" onclick="cerrarPopup('popupEditarOTC')">X</span>
+
+    <h4>Editar OTC</h4>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form_editar.as_p }}
+      <button type="submit" name="editar_otc_popup" class="btn btn-primary">
+        Guardar cambios
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- POPUP ELIMINAR OTC -->
+<div class="popup-overlay" id="popupEliminarOTC" style="display:none;">
+  <div class="popup-box">
+    <span class="popup-close" onclick="cerrarPopup('popupEliminarOTC')">X</span>
+
+    <h4 class="text-danger">Eliminar OTC</h4>
+    <p>¿Seguro deseas eliminar la OTC #{{ otc.id }}?<br>
+    Esta acción no se puede deshacer.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" name="eliminar_otc_popup" class="btn btn-danger">
+        Sí, eliminar
+      </button>
+      <button type="button" class="btn btn-secondary" onclick="cerrarPopup('popupEliminarOTC')">
+        Cancelar
+      </button>
+    </form>
+  </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'dashboard.js' %}"></script>
+{% endblock %}

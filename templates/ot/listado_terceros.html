@@ -1,0 +1,38 @@
+{% extends "ot/base.html" %}
+{% block title %}Listado General de Terceros{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <h2>Listado General de Terceros</h2>
+
+    {% if terceros.exists %}
+        <table class="table table-bordered mt-3">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>RUT</th>
+                    <th>Nombre</th>
+                    <th>Servicio</th>
+                    <th>Pago</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tercero in terceros %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ tercero.rut }}</td>
+                    <td>{{ tercero.nombre }}</td>
+                    <td>{{ tercero.servicio }}</td>
+                    <td>${{ tercero.pago|floatformat:0 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="text-muted mt-3">No hay terceros registrados.</p>
+    {% endif %}
+
+    <a href="javascript:history.back()" class="btn btn-secondary mt-3">Volver</a>
+
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "otm/base.html" %}
+{% load static %}
+{% block title %}Materiales{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <h2>Materiales OTM #{{ otm.id }}</h2>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Cant</th>
+        <th>Unit</th>
+        <th>Factor</th>
+        <th>Total</th>
+        <th>Entregado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for m in materiales %}
+      <tr>
+        <td>{{ m.id }}</td>
+        <td>{{ m.nombre }}</td>
+        <td>{{ m.cantidad }}</td>
+        <td>${{ m.valor_unitario }}</td>
+        <td>{{ m.factor }}</td>
+        <td>${{ m.valor_total }}</td>
+        <td>{% if m.entregado %}✅{% else %}❌{% endif %}</td>
+
+        <td>
+          {% if not m.entregado %}
+          <a href="{% url 'entregar_material_otm' m.id %}" class="btn btn-sm btn-success">Entregar</a>
+          {% endif %}
+          <a href="{% url 'editar_material_otm' m.id %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-pencil-fill"></i>
+          </a>
+          <a href="{% url 'eliminar_material_otm' m.id %}" class="btn btn-sm btn-danger" onclick="return confirm('¿Seguro quieres eliminar el material {{ m.nombre }}?');">
+            <i class="bi bi-trash-fill"></i>
+          </a>
+
+          
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+
+    <tfoot>
+      <tr>
+        <th colspan="5" class="text-end">Total:</th>
+        <th>${{ total_general }}</th>
+        <th colspan="2"></th>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- BOTÓN: AGREGAR MATERIAL -->
+  <div class="d-flex gap-2 mb-3">
+    <button class="btn btn-primary" onclick="abrirPopup('popupAgregarMaterialOTM')">
+      Agregar material
+    </button>
+  </div>
+
+  <!-- VOLVER -->
+  <a href="{% url 'otm_detalle' otm.id %}" class="btn btn-secondary">Volver</a>
+
+</div>
+
+
+<!-- POPUP: AGREGAR MATERIAL -->
+<div class="popup-overlay" id="popupAgregarMaterialOTM" style="display:none;">
+  <div class="popup-box" style="max-height:80vh; overflow-y:auto;">
+      
+      <span class="popup-close" onclick="cerrarPopup('popupAgregarMaterialOTM')">X</span>
+
+      <h4>Agregar material</h4>
+
+      <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" name="agregar_material" class="btn btn-primary">
+          Guardar material
+        </button>
+      </form>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'dashboard.js' %}"></script>
+{% endblock %}

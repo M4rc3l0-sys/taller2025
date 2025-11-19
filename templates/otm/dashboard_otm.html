@@ -1,0 +1,154 @@
+{% extends "otm/base.html" %}
+{% load static %}
+{% block title %}Dashboard OTM{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard.css' %}">{% endblock %}
+{% block content %}
+{% if tiene_rol %}
+<div class="container mt-4">
+  <h2>Listado de Órdenes de Trabajo de Maestranza (OTM)</h2>
+  <div class="mb-3">
+    <input type="text" id="filtroInput" class="form-control" placeholder="Buscar por trabajo o cliente…">
+  </div>
+  <table class="table table-striped" id="tablaOT">
+    <thead class="align-middle text-center">
+      <tr>
+        <th class="{% if sort == 'id' %}active-{{ direction }}{% endif %}">
+          <a href="?sort=id&direction={% if sort == 'id' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+            ID {% if sort == 'id' %}<i class="bi bi-caret-{% if direction == 'asc' %}up{% else %}down{% endif %}-fill text-info"></i>{% endif %}
+          </a>
+        </th>
+        <th class="{% if sort == 'nombre_trabajo' %}active-{{ direction }}{% endif %}">
+          <a href="?sort=nombre_trabajo&direction={% if sort == 'nombre_trabajo' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+            Trabajo {% if sort == 'nombre_trabajo' %}<i class="bi bi-caret-{% if direction == 'asc' %}up{% else %}down{% endif %}-fill text-info"></i>{% endif %}
+          </a>
+        </th>
+        <th class="{% if sort == 'cliente__username' %}active-{{ direction }}{% endif %}">
+          <a href="?sort=cliente__username&direction={% if sort == 'cliente__username' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+            Cliente {% if sort == 'cliente__username' %}<i class="bi bi-caret-{% if direction == 'asc' %}up{% else %}down{% endif %}-fill text-info"></i>{% endif %}
+          </a>
+        </th>
+        <th class="{% if sort == 'fecha_ingreso' %}active-{{ direction }}{% endif %}">
+          <a href="?sort=fecha_ingreso&direction={% if sort == 'fecha_ingreso' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+            Fecha Ingreso {% if sort == 'fecha_ingreso' %}<i class="bi bi-caret-{% if direction == 'asc' %}up{% else %}down{% endif %}-fill text-info"></i>{% endif %}
+          </a>
+        </th>
+        <th class="{% if sort == 'fecha_termino' %}active-{{ direction }}{% endif %}">
+          <a href="?sort=fecha_termino&direction={% if sort == 'fecha_termino' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+            Fecha Término {% if sort == 'fecha_termino' %}<i class="bi bi-caret-{% if direction == 'asc' %}up{% else %}down{% endif %}-fill text-info"></i>{% endif %}
+          </a>
+        </th>
+        <th>Días Rest.</th>
+        <th class="{% if sort == 'estado' %}active-{{ direction }}{% endif %}">
+          <a href="?sort=estado&direction={% if sort == 'estado' and direction == 'asc' %}desc{% else %}asc{% endif %}">
+            Estado {% if sort == 'estado' %}<i class="bi bi-caret-{% if direction == 'asc' %}up{% else %}down{% endif %}-fill text-info"></i>{% endif %}
+          </a>
+        </th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for otm in page_obj %}
+      <tr
+        {% if otm.dias_restantes is not None %}
+          {% if otm.estado == 'ENTREGADO' or otm.estado == 'CERRADO' %}
+            class="table-success"
+          {% elif otm.dias_restantes < 7 %}
+            class="table-danger"
+          {% elif otm.dias_restantes < 14 %}
+            class="table-warning"
+          {% else %}
+            class="table-secondary"
+          {% endif %}
+        {% endif %}
+      >
+        <td>{{ otm.id }}</td>
+        <td>{{ otm.nombre_trabajo }}</td>
+        <td>{{ otm.cliente }}</td>
+        <td>{{ otm.fecha_ingreso|date:"d/m/Y" }}</td>
+        <td>{{ otm.fecha_termino|date:"d/m/Y" }}</td>
+        <td>{{ otm.dias_restantes }}</td>
+        <td>{{ otm.estado }}</td>
+        {% if es_admin or otm.estado != 'CERRADO' %}
+        <td><a href="{% url 'otm_detalle' otm.id %}"><i class="bi bi-pencil-square"></i></a></td>
+        {% else %}<td></td>{% endif %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="8">No hay OTM registradas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <nav class="mt-4" aria-label="Paginación de órdenes">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page=1&sort={{ sort }}&direction={{ direction }}"><i class="bi bi-chevron-double-left"></i></a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&sort={{ sort }}&direction={{ direction }}"><i class="bi bi-chevron-left"></i></a></li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-double-left"></i></span></li>
+        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left"></i></span></li>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+        {% if num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
+          {% if num == page_obj.number %}
+            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+          {% else %}
+            <li class="page-item"><a class="page-link" href="?page={{ num }}&sort={{ sort }}&direction={{ direction }}">{{ num }}</a></li>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&sort={{ sort }}&direction={{ direction }}"><i class="bi bi-chevron-right"></i></a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&sort={{ sort }}&direction={{ direction }}"><i class="bi bi-chevron-double-right"></i></a></li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right"></i></span></li>
+        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-double-right"></i></span></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  {% if success_message %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      {{ success_message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endif %}
+
+  {% if es_admin %}
+  <div class="mt-4">
+    <button class="btn btn-success me-2" onclick="abrirPopup('popupOTM')">Crear OTM</button>
+    <a href="{% url 'otm_cerradas' %}" class="btn btn-secondary">OTM CERRADAS</a>
+  </div>
+  <br>
+  <a href="{% url 'home'%}" class="btn btn-secondary">Volver</a>
+  {% endif %}
+
+  <div class="popup-overlay" id="popupOTM" style="display: {% if form_submitted == 'otm' %}flex{% else %}none{% endif %};">
+    <div class="popup-box">
+      <span class="popup-close" onclick="cerrarPopup('popupOTM')">X</span>
+      <form method="post">
+        {% csrf_token %}
+        <h5>Crear OTM</h5>
+        {% if otm_form.errors %}
+          <div class="alert alert-danger">
+            <ul class="mb-0">
+              {% for field in otm_form %}
+                {% for error in field.errors %}
+                  <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                {% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        {{ otm_form.as_p }}
+        <button type="submit" name="submit_otm" class="btn btn-success">Guardar</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-danger" role="alert"><strong>No tiene ROL asignado, contacte con el administrador.</strong></div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'dashboard.js' %}"></script>{% endblock %}

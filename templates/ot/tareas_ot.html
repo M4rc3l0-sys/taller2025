@@ -1,0 +1,296 @@
+{% extends "ot/base.html" %}
+{% load static %}
+
+{% block title %}Tareas OT #{{ ot.id }}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'dashboard.css' %}">
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Tareas OT #{{ ot.id }}</h2>
+
+  <!-- Barra de progreso -->
+  <p><strong>Progreso de tareas:</strong> {{ porcentaje }}%</p>
+  <div class="progress mb-3" style="height: 25px;">
+    <div class="progress-bar bg-success" role="progressbar"
+         style="width: {{ porcentaje }}%;"
+         aria-valuenow="{{ porcentaje }}" aria-valuemin="0" aria-valuemax="100">
+      {{ porcentaje }}%
+    </div>
+  </div>
+
+  <p><strong>Descripción de trabajos:</strong></p>
+
+  <!-- LISTADO POR CATEGORÍA -->
+  {% for categoria in categorias %}
+    <h5 class="mt-4 d-flex align-items-center">
+      <span>{{ categoria.nombre }}</span>
+
+      {% if es_admin %}
+      <span class="ms-2">
+        <a href="{% url 'editar_categoria' categoria.id %}" class="btn btn-sm btn-primary">
+          <i class="bi bi-pencil-fill"></i>
+        </a>
+        <a href="{% url 'eliminar_categoria' categoria.id %}"
+           class="btn btn-sm btn-danger"
+           onclick="return confirm('¿Seguro que deseas eliminar la categoría {{ categoria.nombre }}?');">
+          <i class="bi bi-trash-fill"></i>
+        </a>
+      </span>
+      {% endif %}
+    </h5>
+
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Descripción</th>
+          <th>Categoría</th>
+          <th>Situación</th>
+          <th>Horas estimadas</th>
+          {% if es_admin %}
+            <th>Valor Hora</th>
+            <th>Total</th>
+          {% endif %}
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tarea in categoria.tareas.all %}
+        <tr>
+          <td>{{ tarea.numero_tarea }}</td>
+          <td>{{ tarea.descripcion }}</td>
+          <td>{{ tarea.categoria.nombre }}</td>
+          <td>{{ tarea.situacion }}</td>
+          <td>{{ tarea.horas_estimadas|floatformat:"g" }}</td>
+
+          {% if es_admin %}
+            <td>${{ tarea.valor_hora|floatformat:0 }}</td>
+            <td>${{ tarea.valor_total|floatformat:0 }}</td>
+          {% endif %}
+
+          <td>
+            {% if tarea.situacion != 'Realizada' and tarea.situacion != 'Realizada por Tercero' and puede_marcar %}
+              <a href="{% url 'marcar_tarea_realizada' tarea.id %}" 
+                 class="btn btn-sm btn-success"
+                 onclick="return confirm('¿Seguro quieres marcar esta tarea como realizada?');">
+                 Marcar como realizada
+              </a>
+            {% elif tarea.situacion == 'Realizada' %}
+              <small>
+                Realizada por 
+                {% if tarea.responsable_realizada %}
+                  {{ tarea.responsable_realizada.get_full_name|default:tarea.responsable_realizada.username }}
+                {% else %}
+                  Usuario desconocido
+                {% endif %}, 
+                {{ tarea.fecha_realizada|date:"d M Y H:i" }}
+              </small>
+            {% elif tarea.situacion == 'Realizada por Tercero' %}
+              <small>
+                Realizada por 
+                {% if tarea.tercero_realizador %}
+                  {{ tarea.tercero_realizador.nombre }}
+                {% else %}
+                  Tercero no asignado
+                {% endif %}, 
+                {{ tarea.fecha_realizada|date:"d M Y H:i" }}
+              </small>
+            {% endif %}
+
+            {% if es_admin %}
+              <a href="{% url 'editar_tarea' tarea.id %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-pencil-fill"></i>
+              </a>
+              <a href="{% url 'eliminar_tarea' tarea.id %}" 
+                 class="btn btn-sm btn-danger"
+                 onclick="return confirm('¿Seguro quieres eliminar esta tarea?');">
+                <i class="bi bi-trash-fill"></i>
+              </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+          <tr><td colspan="8"><em>No hay tareas en esta categoría.</em></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% empty %}
+    <p><em>No hay categorías creadas.</em></p>
+  {% endfor %}
+
+
+  <!-- TAREAS SIN CATEGORÍA -->
+  {% if tareas_sin_categoria %}
+  <h5 class="mt-4 text-muted">Sin categoría</h5>
+
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Descripción</th>
+        <th>Situación</th>
+        <th>Horas estimadas</th>
+        {% if es_admin %}
+          <th>Valor Hora</th>
+          <th>Total</th>
+        {% endif %}
+        <th>Acciones</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for tarea in tareas_sin_categoria %}
+      <tr>
+        <td>{{ tarea.numero_tarea }}</td>
+        <td>{{ tarea.descripcion }}</td>
+        <td>{{ tarea.situacion }}</td>
+        <td>{{ tarea.horas_estimadas|floatformat:"g" }}</td>
+
+        {% if es_admin %}
+          <td>${{ tarea.valor_hora|floatformat:0 }}</td>
+          <td>${{ tarea.valor_total|floatformat:0 }}</td>
+        {% endif %}
+
+        <td>
+          {% if tarea.situacion != 'Realizada' and tarea.situacion != 'Realizada por Tercero' and puede_marcar %}
+            <a href="{% url 'marcar_tarea_realizada' tarea.id %}" 
+               class="btn btn-sm btn-success"
+               onclick="return confirm('¿Seguro quieres marcar esta tarea como realizada?');">
+               Marcar como realizada
+            </a>
+          {% elif tarea.situacion == 'Realizada' %}
+            <small>
+              Realizada por 
+              {% if tarea.responsable_realizada %}
+                {{ tarea.responsable_realizada.get_full_name|default:tarea.responsable_realizada.username }}
+              {% else %}
+                Usuario desconocido
+              {% endif %}, 
+              {{ tarea.fecha_realizada|date:"d M Y H:i" }}
+            </small>
+          {% elif tarea.situacion == 'Realizada por Tercero' %}
+            <small>
+              Realizada por 
+              {% if tarea.tercero_realizador %}
+                {{ tarea.tercero_realizador.nombre }}
+              {% else %}
+                Tercero no asignado
+              {% endif %}, 
+              {{ tarea.fecha_realizada|date:"d M Y H:i" }}
+            </small>
+          {% endif %}
+
+          {% if es_admin %}
+            <a href="{% url 'editar_tarea' tarea.id %}" class="btn btn-sm btn-primary">
+              <i class="bi bi-pencil-fill"></i>
+            </a>
+
+            <a href="{% url 'eliminar_tarea' tarea.id %}" 
+               class="btn btn-sm btn-danger"
+               onclick="return confirm('¿Seguro quieres eliminar esta tarea?');">
+              <i class="bi bi-trash-fill"></i>
+            </a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+
+  <!-- BOTONES POPUP ALINEADOS -->
+  {% if es_admin %}
+  <div class="d-flex gap-2 mb-3">
+    <button class="btn btn-primary" onclick="abrirPopup('popupAgregarTarea')">
+      Agregar nueva tarea
+    </button>
+
+    <button class="btn btn-secondary" onclick="abrirPopup('popupAgregarCategoria')">
+      Agregar nueva categoría
+    </button>
+  </div>
+  {% endif %}
+
+  <a href="{% url 'ot_detalle' ot.id %}" class="btn btn-secondary">Volver a OT</a>
+
+</div>  {# ← fin container #}
+
+{# 🔹 POPUPS DENTRO DEL BLOCK CONTENT, PERO FUERA DEL CONTAINER #}
+{% if es_admin %}
+<!-- POPUP AGREGAR TAREA -->
+<div class="popup-overlay" id="popupAgregarTarea" style="display:none;">
+  <div class="popup-box" style="max-height:80vh; overflow-y:auto;">
+    
+    <span class="popup-close" onclick="cerrarPopup('popupAgregarTarea')">X</span>
+
+    <h5>Agregar nueva tarea</h5>
+
+    <form method="post" action="">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        {{ form.categoria.label_tag }}
+        {{ form.categoria }}
+        {{ form.categoria.errors }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.descripcion.label_tag }}
+        {{ form.descripcion }}
+        {{ form.descripcion.errors }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.horas_estimadas.label_tag }}
+        {{ form.horas_estimadas }}
+        {{ form.horas_estimadas.errors }}
+      </div>
+
+      <div class="mb-3">
+        {{ form.valor_hora.label_tag }}
+        {{ form.valor_hora }}
+        {{ form.valor_hora.errors }}
+      </div>
+
+      <button type="submit" name="agregar_tarea" class="btn btn-primary">
+        Guardar tarea
+      </button>
+    </form>
+
+  </div>
+</div>
+
+
+<!-- POPUP AGREGAR CATEGORÍA -->
+<div class="popup-overlay" id="popupAgregarCategoria" style="display:none;">
+  <div class="popup-box" style="max-height:80vh; overflow-y:auto;">
+
+    <span class="popup-close" onclick="cerrarPopup('popupAgregarCategoria')">X</span>
+
+    <h5>Agregar nueva categoría</h5>
+
+    <form method="post" action="">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        {{ cat_form.nombre.label_tag }}
+        {{ cat_form.nombre }}
+        {{ cat_form.nombre.errors }}
+      </div>
+
+      <button type="submit" name="agregar_categoria" class="btn btn-primary">
+        Guardar categoría
+      </button>
+    </form>
+
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'dashboard.js' %}"></script>
+{% endblock %}

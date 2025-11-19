@@ -1,0 +1,170 @@
+{% extends "ot/base.html" %}
+{% load static %}
+
+{% block title %}Detalle OT #{{ ot.id }}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'dashboard.css' %}">
+{% endblock %}
+{% block content %}
+<div class="container mt-2">
+
+  <h2>Detalle de Orden de Trabajo #{{ ot.id }}</h2>
+
+  <ul class="list-group">
+    <li class="list-group-item"><strong>Equipo:</strong> {{ ot.equipo.nombre }}</li>
+    <li class="list-group-item"><strong>Patente:</strong> {{ ot.equipo.patente }}</li>
+    <li class="list-group-item"><strong>Horometro:</strong> {{ ot.horometro }}</li>
+    <li class="list-group-item"><strong>Cliente:</strong> {{ ot.cliente }}</li>
+    <li class="list-group-item"><strong>Fecha de Ingreso:</strong> {{ ot.fecha_ingreso }}</li>
+    <li class="list-group-item">
+      <strong>Fecha de Entrega:</strong> 
+      {{ ot.fecha_entrega }} 
+      {% if dias_restantes is not None %}
+        ({{ dias_restantes }} días restantes.)
+      {% endif %}
+    </li>
+    <li class="list-group-item"><strong>Estado:</strong> {{ ot.estado }}</li>
+    <li class="list-group-item"><strong>Diagnóstico Inicial:</strong> {{ ot.diagnostico_inicial }}</li>
+
+    <!-- Sección de actualizaciones -->
+    <li class="list-group-item">
+      <strong>Actualizaciones:</strong>
+
+      {% if comentarios %}
+        <ul class="list-group mt-2">
+          {% for comentario in comentarios %}
+            <li class="list-group-item py-2">
+              <small class="text-muted">
+                {{ comentario.usuario.get_full_name|default:comentario.usuario.username }}
+                - {{ comentario.creado_en|date:"d M Y H:i" }}
+              </small>
+              <p class="mb-0">{{ comentario.texto }}</p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mt-2">No hay actualizaciones aún.</p>
+      {% endif %}
+
+      <!-- Botón debajo de Actualizaciones -->
+      {% if puede_editar %}
+      <button class="btn btn-sm btn-primary mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#formAgregarComentario">
+        Agregar actualización
+      </button>
+      {% endif %}
+
+      <!-- Form colapsable -->
+      <div class="collapse mt-3" id="formAgregarComentario">
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-primary">Guardar actualización</button>
+        </form>
+      </div>
+
+    </li>
+  </ul>
+
+  <!-- BOTONES -->
+  <div class="mt-4">
+
+    {% if puede_editar %}
+    <button class="btn btn-primary mb-2" onclick="abrirPopup('popupEditarOT')">Editar OT</button>
+    {% endif %}
+
+    {% if es_admin %}
+    <button class="btn btn-danger mb-2" onclick="abrirPopup('popupEliminarOT')">Eliminar OT</button>
+  <!-- <button class="btn btn-warning mb-2" onclick="abrirPopup('popupTerceros')">Listado de Terceros</button>
+    <a href="{% url 'aplicar_plantilla_ot' ot.id %}" class="btn btn-success mb-2">Tareas Prefabricadas</a>-->
+    <a href="{% url 'repuestos_ot' ot.id %}" class="btn btn-success mb-2">Listado de Repuestos</a>
+    {% endif %}
+
+    <a href="{% url 'tareas_ot' ot.id %}" class="btn btn-info mb-2">Listado de Tareas</a>
+
+    <br>
+
+    {% if es_admin %}
+    <a href="{% url 'resumen_ot' ot.id %}" class="btn btn-info">Ver resumen</a>
+    {% endif %}
+
+    {% if ot.estado == 'CERRADO' %}
+      <a href="{% url 'ots_cerradas' %}" class="btn btn-secondary">Volver al listado</a>
+    {% else %}
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary">Volver al listado</a>
+    {% endif %}
+
+  </div>
+</div>
+
+
+
+
+<!-- ===================== -->
+<!-- 🚨 POPUPS ESPECIALES -->
+<!-- ===================== -->
+
+
+<!-- 🔵 POPUP EDITAR OT -->
+<div class="popup-overlay" id="popupEditarOT" style="display:none;">
+  <div class="popup-box">
+    <span class="popup-close" onclick="cerrarPopup('popupEditarOT')">X</span>
+
+    <h5>Editar OT #{{ ot.id }}</h5>
+
+    <form method="post" action="{% url 'editar_ot' ot.id %}">
+      {% csrf_token %}
+      {{ form_editar_ot.as_p }}
+      <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+    </form>
+  </div>
+</div>
+
+
+
+
+<!-- 🔴 POPUP ELIMINAR OT -->
+<div class="popup-overlay" id="popupEliminarOT" style="display:none;">
+  <div class="popup-box">
+    <span class="popup-close" onclick="cerrarPopup('popupEliminarOT')">X</span>
+
+    <h5 class="text-danger">¿Eliminar OT #{{ ot.id }}?</h5>
+    <p>Esta acción no se puede deshacer.</p>
+
+    <form method="post" action="{% url 'eliminar_ot' ot.id %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Eliminar</button>
+      <button type="button" class="btn btn-secondary" onclick="cerrarPopup('popupEliminarOT')">Cancelar</button>
+    </form>
+  </div>
+</div>
+
+
+
+
+<!-- 🟡 POPUP LISTADO DE TERCEROS -->
+<div class="popup-overlay" id="popupTerceros" style="display:none;">
+  <div class="popup-box" style="max-height:80vh; overflow-y:auto;">
+    <span class="popup-close" onclick="cerrarPopup('popupTerceros')">X</span>
+
+    <h5>Listado de Terceros</h5>
+
+    {% if lista_terceros %}
+      <ul class="list-group">
+        {% for tercero in lista_terceros %}
+        <li class="list-group-item">
+          <strong>{{ tercero.nombre }}</strong><br>
+          <small>{{ tercero.contacto }}</small>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">No hay terceros registrados.</p>
+    {% endif %}
+  </div>
+</div>
+
+
+{% endblock %}
+{% block extra_js %}
+  <script src="{% static 'dashboard.js' %}"></script>
+{% endblock %}

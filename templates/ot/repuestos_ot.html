@@ -1,0 +1,136 @@
+{% extends "ot/base.html" %}
+{% load static %}
+{% block title %}Repuestos OT #{{ ot.id }}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'dashboard.css' %}">
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Repuestos OT #{{ ot.id }}</h2>
+
+  <!-- Listado de repuestos -->
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Cantidad</th>
+        <th>Valor Compra</th>
+        <th>Factor</th>
+        <th>Valor Venta</th>
+        <th>Valor Total</th>
+        <th>Proveedor</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for repuesto in repuestos %}
+        <tr>
+          <td>{{ repuesto.numero_repuesto }}</td>
+          <td>{{ repuesto.nombre }}</td>
+          <td>{{ repuesto.cantidad }}</td>
+          <td>${{ repuesto.valor_compra|floatformat:0 }}</td>
+          <td>{{ repuesto.factor }}</td>
+          <td>${{ repuesto.valor_venta|floatformat:0 }}</td>
+          <td>${{ repuesto.valor_total|floatformat:0 }}</td>
+          <td>{{ repuesto.proveedor }}</td>
+          <td>
+            {% if repuesto.entregado %}
+  <span class="text-success">
+    {% if repuesto.responsable_entrega %}
+      Entregado por {{ repuesto.responsable_entrega.get_full_name|default:repuesto.responsable_entrega.username }}
+      el {{ repuesto.fecha_entrega|date:"d/m/Y H:i" }}
+    {% else %}
+      Entregado (sin responsable asignado)
+    {% endif %}
+  </span>
+{% else %}
+  <span class="text-danger">No entregado</span>
+{% endif %}
+
+          </td>
+          <td>
+  {% if not repuesto.entregado and puede_entregar %}
+    <a href="{% url 'entregar_repuesto' repuesto.id %}" 
+       class="btn btn-sm btn-success"
+       onclick="return confirm('¿Confirmar entrega del repuesto {{ repuesto.nombre }}?');">
+       Entregar
+    </a>
+  {% endif %}
+
+  {% if es_admin %}
+    <a href="{% url 'editar_repuesto' repuesto.id %}" 
+       class="btn btn-sm btn-primary" title="Editar repuesto">
+       <i class="bi bi-pencil-fill"></i>
+    </a>
+    <a href="{% url 'eliminar_repuesto' repuesto.id %}" 
+       class="btn btn-sm btn-danger" title="Eliminar repuesto"
+       onclick="return confirm('¿Seguro quieres eliminar el repuesto {{ repuesto.nombre }}?');">
+       <i class="bi bi-trash-fill"></i>
+    </a>
+  {% endif %}
+</td>
+
+        </tr>
+      {% empty %}
+        <tr><td colspan="9"><em>No hay repuestos registrados.</em></td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="fw-bold">
+        <td colspan="5" class="text-end">Total general:</td>
+        <td>${{ total_general|floatformat:0 }}</td>
+        <td colspan="3"></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- Formulario para agregar repuesto -->
+ {% if es_admin %}
+<button class="btn btn-primary mb-3" onclick="abrirPopup('popupAgregarRepuesto')">
+  Agregar nuevo repuesto
+</button>
+{% endif %}
+
+<br>
+  <a href="{% url 'ot_detalle' ot.id %}" class="btn btn-secondary">Volver a OT</a>
+</div>
+
+
+
+{% if es_admin %}
+<!-- POPUP AGREGAR REPUESTO -->
+<div class="popup-overlay" id="popupAgregarRepuesto" style="display:none;">
+  <div class="popup-box" style="max-height:80vh; overflow-y:auto;">
+      
+      <span class="popup-close" onclick="cerrarPopup('popupAgregarRepuesto')">X</span>
+
+      <h5>Agregar nuevo repuesto</h5>
+
+      <form method="post" action="">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+        <div class="mb-3">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+        {% endfor %}
+
+        <button type="submit" name="agregar_repuesto" class="btn btn-primary">
+          Guardar Repuesto
+        </button>
+      </form>
+
+  </div>
+</div>
+{% endif %}
+{% block extra_js %}
+<script src="{% static 'dashboard.js' %}"></script>
+{% endblock %}
+
+{% endblock %}

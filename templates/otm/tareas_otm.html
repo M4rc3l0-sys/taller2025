@@ -1,0 +1,94 @@
+{% extends "otm/base.html" %}
+{% load static %}
+{% block title %}Tareas OTM{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Tareas OTM #{{ otm.id }}</h2>
+
+  <!-- PROGRESO -->
+  <p><strong>Progreso:</strong> {{ porcentaje }}%</p>
+  <div class="progress">
+    <div class="progress-bar bg-success" style="width: {{ porcentaje }}%">
+      {{ porcentaje }}%
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <table class="table table-striped mt-3">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Descripción</th>
+        <th>Situación</th>
+        <th>Horas</th>
+        <th>Valor Hora</th>
+        <th>Total</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tareas %}
+      <tr>
+        <td>{{ t.id }}</td>
+        <td>{{ t.descripcion }}</td>
+        <td>{{ t.situacion }}</td>
+        <td>{{ t.horas }}</td>
+        <td>${{ t.valor_hora }}</td>
+        <td>${{ t.valor_total }}</td>
+
+        <td>
+          {% if t.situacion != 'Realizada' and puede_marcar %}
+            <a href="{% url 'marcar_tarea_realizada_otm' t.id %}" class="btn btn-sm btn-success">
+              Realizada
+            </a>
+          {% endif %}
+          <a href="{% url 'editar_tarea_otm' t.id %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-pencil-fill"></i>
+          </a>
+          <a href="{% url 'eliminar_tarea_otm' t.id %}" 
+                 class="btn btn-sm btn-danger"
+                 onclick="return confirm('¿Seguro quieres eliminar esta tarea?');">
+                <i class="bi bi-trash-fill"></i>
+              </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- BOTÓN: AGREGAR TAREA (POPUP) -->
+  <div class="d-flex gap-2 mb-3">
+    <button class="btn btn-primary" onclick="abrirPopup('popupAgregarTareaOTM')">
+      Agregar nueva tarea
+    </button>
+  </div>
+
+  <!-- VOLVER -->
+  <a href="{% url 'otm_detalle' otm.id %}" class="btn btn-secondary">Volver</a>
+</div>
+
+<!-- POPUP AGREGAR TAREA OTM -->
+<div class="popup-overlay" id="popupAgregarTareaOTM" style="display:none;">
+  <div class="popup-box" style="max-height:80vh; overflow-y:auto;">
+    <span class="popup-close" onclick="cerrarPopup('popupAgregarTareaOTM')">X</span>
+
+    <h4>Agregar nueva tarea</h4>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" name="agregar_tarea" class="btn btn-primary">Guardar tarea</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'dashboard.js' %}"></script>
+{% endblock %}

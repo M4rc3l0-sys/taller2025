@@ -1,0 +1,12 @@
+{% extends "otm/base.html" %}
+{% block title %}Eliminar OTM{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Eliminar OTM #{{ otm.id }}</h2>
+  <div class="alert alert-warning"><strong>Atención:</strong> Esta acción no se puede deshacer.</div>
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-danger">Eliminar</button>
+    <a href="{% url 'otm_detalle' otm.id %}" class="btn btn-secondary">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

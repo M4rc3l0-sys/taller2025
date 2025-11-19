@@ -1,0 +1,175 @@
+{% extends "ot/base.html" %}
+{% block title %}Resumen OT #{{ ot.id }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4 text-center">Resumen OT #{{ ot.id }}</h2>
+
+  <!-- ================= CLIENTE + EQUIPO ================= -->
+  <div class="row mb-4">
+    <!-- Datos del Cliente -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header bg-primary text-white">
+          <strong>Datos del Cliente</strong>
+        </div>
+        <div class="card-body">
+          <p><strong>Nombre:</strong> {{ cliente.first_name }} {{ cliente.last_name }}</p>
+          <p><strong>RUT:</strong> {{ rut_formateado }}</p>
+          <p><strong>Email:</strong> {{ cliente.email }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Datos del Equipo -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header bg-secondary text-white">
+          <strong>Datos del Equipo</strong>
+        </div>
+        <div class="card-body">
+          <p><strong>Nombre:</strong> {{ equipo.nombre|default:"-" }}</p>
+          <p><strong>Patente:</strong> {{ equipo.patente }}</p>
+          <p><strong>Marca:</strong> {{ equipo.marca }}</p>
+          <p><strong>Modelo:</strong> {{ equipo.modelo }}</p>
+          <p><strong>Horómetro:</strong> {{ ot.horometro|default:"-" }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAREAS ================= -->
+  <div class="card mb-4">
+    <div class="card-header bg-success text-white">
+      <strong>Detalle de Tareas</strong>
+    </div>
+    <div class="card-body">
+      {% if tareas %}
+      <table class="table table-sm table-bordered align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Categoría</th>
+            <th>Descripción</th>
+            <th>Situación</th>
+            <th>Responsable</th>
+            <th class="text-end">Horas Estimadas</th>
+            <th class="text-end">Valor Hora</th>
+            <th class="text-end">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tareas %}
+          <tr>
+            <td>{{ t.numero_tarea }}</td>
+            <td>{% if t.categoria %}{{ t.categoria.nombre }}{% else %}-{% endif %}</td>
+            <td>{{ t.descripcion }}</td>
+            <td>{{ t.situacion }}</td>
+            <td>
+              {% if t.responsable_realizada %}
+                {{ t.responsable_realizada.get_full_name|default:t.responsable_realizada.username }}
+              {% elif t.tercero_realizador %}
+                {{ t.tercero_realizador.nombre }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td class="text-end">{{ t.horas_estimadas|floatformat:"g" }}</td>
+            <td class="text-end">${{ t.valor_hora|floatformat:0 }}</td>
+            <td class="text-end">${{ t.valor_total|floatformat:0 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="table-light">
+            <th colspan="7" class="text-end">Total General de Tareas:</th>
+            <th class="text-end">${{ total_tareas|floatformat:0 }}</th>
+          </tr>
+        </tfoot>
+      </table>
+      {% else %}
+        <p class="text-muted">No hay tareas registradas.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ================= REPUESTOS ================= -->
+  <div class="card mb-4">
+    <div class="card-header bg-warning">
+      <strong>Detalle de Repuestos</strong>
+    </div>
+    <div class="card-body">
+      {% if repuestos %}
+      <table class="table table-sm table-bordered align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Proveedor</th>
+            <th>Estado</th>
+            <th class="text-end">Cant</th>
+            <th class="text-end">Costo Unit.</th>
+            <th class="text-end">Factor</th>
+            <th class="text-end">Venta Unit.</th>
+            <th class="text-end">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in repuestos %}
+          <tr>
+            <td>{{ r.numero_repuesto }}</td>
+            <td>{{ r.nombre }}</td>
+            <td>{{ r.proveedor|default:"-" }}</td>
+            <td>
+              {% if r.entregado %}
+                <span class="text-success">
+                  Entregado{% if r.responsable_entrega %} por {{ r.responsable_entrega.username }}{% endif %}
+                </span>
+              {% else %}
+                <span class="text-danger">No entregado</span>
+              {% endif %}
+            </td>
+            <td class="text-end">{{ r.cantidad }}</td>
+            <td class="text-end">${{ r.valor_compra|floatformat:0 }}</td>
+            <td class="text-end">{{ r.factor }}</td>
+            <td class="text-end">${{ r.valor_venta|floatformat:0 }}</td>
+            <td class="text-end">${{ r.valor_total|floatformat:0 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="table-light">
+            <th colspan="8" class="text-end">Total General de Repuestos:</th>
+            <th class="text-end">${{ total_repuestos|floatformat:0 }}</th>
+          </tr>
+        </tfoot>
+      </table>
+      {% else %}
+        <p class="text-muted">No hay repuestos registrados.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ================= TOTAL FINAL ================= -->
+  <div class="card border-dark mb-4">
+    <div class="card-header bg-dark text-white text-center">
+      <strong>Total OT</strong>
+    </div>
+    <div class="card-body text-center fs-5">
+      <p>
+        <strong>Total Tareas:</strong> ${{ total_tareas|floatformat:0 }} <br>
+        <strong>Total Repuestos:</strong> ${{ total_repuestos|floatformat:0 }} <br>
+        <hr>
+        <strong>Total OT:</strong>
+        <span class="text-success fs-4">${{ total_ot|floatformat:0 }}</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="text-center">
+    <a href="{% url 'ot_detalle' ot.id %}" class="btn btn-secondary">Volver</a>
+  </div>
+
+
+</div>
+{% endblock %}

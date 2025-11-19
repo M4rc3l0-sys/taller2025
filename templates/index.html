@@ -1,0 +1,26 @@
+{% extends "ot/base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="container text-center mt-5">
+
+  <h2 class="mb-4">Panel Principal</h2>
+
+  <div class="d-flex flex-column align-items-center gap-3">
+
+    <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg w-50">
+      <i class="bi bi-gear-fill me-2"></i> Taller
+    </a>
+
+    <a href="{% url 'dashboard_otm' %}" class="btn btn-warning btn-lg w-50">
+      <i class="bi bi-tools me-2"></i> Maestranza
+    </a>
+
+    <a href="{% url 'dashboard_otc' %}" class="btn btn-info btn-lg w-50">
+      <i class="bi bi-cpu-fill me-2"></i> Componentes
+    </a>
+
+  </div>
+
+</div>
+{% endblock %}

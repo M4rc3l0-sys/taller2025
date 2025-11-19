@@ -1,0 +1,22 @@
+{% extends "otm/base.html" %}
+{% block title %}OTM Cerradas{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="text-center mb-4">Órdenes Maestranza Cerradas</h2>
+  <table class="table table-striped">
+    <thead><tr><th>ID</th><th>Trabajo</th><th>Cliente</th><th>Ingreso</th><th>Término</th><th>Estado</th><th>Ver</th></tr></thead>
+    <tbody>
+      {% for otm in page_obj %}
+      <tr class="table-success">
+        <td>{{ otm.id }}</td><td>{{ otm.nombre_trabajo }}</td><td>{{ otm.cliente }}</td>
+        <td>{{ otm.fecha_ingreso|date:"d/m/Y" }}</td><td>{{ otm.fecha_termino|date:"d/m/Y" }}</td><td>{{ otm.estado }}</td>
+        <td><a href="{% url 'otm_detalle' otm.id %}" class="text-primary"><i class="bi bi-eye"></i></a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center">No hay OTM cerradas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <a href="{% url 'dashboard_otm' %}" class="btn btn-secondary mt-3">Volver</a>
+</div>
+{% endblock %}

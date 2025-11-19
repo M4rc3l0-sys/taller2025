@@ -1,0 +1,99 @@
+/* === Tabla === */
+.table th, .table td {
+  vertical-align: middle;
+}
+
+.table-striped tbody tr:hover {
+  background-color: #f5f5f5;
+}
+
+/* === Filtros === */
+#filtroInput {
+  border-radius: 8px;
+  padding: 10px;
+}
+
+/* === Popups === */
+.popup-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+.popup-box {
+  background: #fff;
+  padding: 25px;
+  border-radius: 10px;
+  width: 450px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+  animation: popupZoom 0.25s ease;
+}
+
+.popup-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 18px;
+  color: #333;
+  transition: color 0.2s ease;
+}
+
+.popup-close:hover {
+  color: #c00;
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  from { background: rgba(0,0,0,0); }
+  to { background: rgba(0,0,0,0.6); }
+}
+
+@keyframes popupZoom {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.pagination .page-item.active .page-link {
+  background-color: #00bcd4;
+  border-color: #00bcd4;
+  color: #fff;
+}
+/* Quitar color azul y subrayado en todos los links de la tabla y paginación */
+th a,
+.pagination a.page-link {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+th a:hover,
+.pagination a.page-link:hover {
+  color: #00bcd4 !important; /* tu cyan personalizado */
+  text-decoration: underline;
+}
+
+/* Mantener el mismo color incluso después de hacer clic o visitar */
+th a:visited,
+.pagination a.page-link:visited {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+/* También evita que cambien al hacer clic (active/focus) */
+th a:focus,
+th a:active,
+.pagination a.page-link:focus,
+.pagination a.page-link:active {
+  color: inherit !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}

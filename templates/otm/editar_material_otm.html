@@ -1,0 +1,11 @@
+{% extends "otm/base.html" %}
+{% block title %}Editar Material{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Editar Material #{{ material.id }}</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    <button class="btn btn-primary">Guardar</button>
+    <a href="{% url 'materiales_otm' material.otm.id %}" class="btn btn-secondary">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

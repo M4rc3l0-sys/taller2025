@@ -1,0 +1,67 @@
+{% extends "ot/base.html" %}
+{% block title %}Seleccionar Plantilla{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3>Agregar tareas prefabricadas a OT #{{ ot.id }}</h3>
+
+  <form method="post" class="mt-3">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label for="plantilla_id" class="form-label">Selecciona un equipo</label>
+      <select class="form-select" id="plantilla_id" name="plantilla_id" required>
+        <option value="" disabled selected>-- Escoge un equipo --</option>
+        {% for p in plantillas %}
+          <option value="{{ p.id }}">{{ p.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div id="tareas_container" class="mb-3" style="display:none;">
+      <h5>Tareas a realizar (Marque solo las que se deben realizar):</h5>
+      <div id="tareas_list">
+        <!-- Aquí se generarán los checkboxes con JS -->
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-success">Aplicar Plantilla</button>
+    <a href="{% url 'ot_detalle' ot.id %}" class="btn btn-secondary">Cancelar</a>
+  </form>
+</div>
+
+<script>
+  const plantillas = {
+    {% for p in plantillas %}
+      "{{ p.id }}": [
+        {% for t in p.tareas.all %}
+          {"id": "{{ t.id }}", "descripcion": "{{ t.descripcion|escapejs }}"},
+        {% endfor %}
+      ],
+    {% endfor %}
+  };
+
+  const plantillaSelect = document.getElementById('plantilla_id');
+  const tareasContainer = document.getElementById('tareas_container');
+  const tareasList = document.getElementById('tareas_list');
+
+  plantillaSelect.addEventListener('change', function() {
+    const tareas = plantillas[this.value] || [];
+    tareasList.innerHTML = '';
+
+    if (tareas.length > 0) {
+      tareasContainer.style.display = 'block';
+      tareas.forEach(t => {
+        const div = document.createElement('div');
+        div.classList.add('form-check');
+        div.innerHTML = `
+          <input class="form-check-input" type="checkbox" value="${t.id}" name="tareas" id="tarea_${t.id}" checked>
+          <label class="form-check-label" for="tarea_${t.id}">${t.descripcion || 'Sin descripción'}</label>
+        `;
+        tareasList.appendChild(div);
+      });
+    } else {
+      tareasContainer.style.display = 'none';
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "otm/base.html" %}
+{% load static %}
+{% block title %}Detalle OTM #{{ otm.id }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+
+  <h2>Detalle de OTM #{{ otm.id }}</h2>
+
+  <ul class="list-group">
+    <li class="list-group-item"><strong>Trabajo:</strong> {{ otm.nombre_trabajo }}</li>
+    <li class="list-group-item"><strong>Cliente:</strong> {{ otm.cliente }}</li>
+    <li class="list-group-item"><strong>Ingreso:</strong> {{ otm.fecha_ingreso|date:"d/m/Y" }}</li>
+    <li class="list-group-item"><strong>Término:</strong> {{ otm.fecha_termino|date:"d/m/Y" }}</li>
+    <li class="list-group-item"><strong>Estado:</strong> {{ otm.estado }}</li>
+    <li class="list-group-item"><strong>Detalle Adicional:</strong> {{ otm.diagnostico_inicial }}</li>
+
+    <li class="list-group-item">
+      <strong>Actualizaciones:</strong>
+
+      {% if comentarios %}
+        <ul class="list-group mt-2">
+          {% for c in comentarios %}
+          <li class="list-group-item py-2">
+            <small class="text-muted">{{ c.usuario }} - {{ c.creado_en|date:"d M Y H:i" }}</small>
+            <p>{{ c.texto }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mt-2">No hay actualizaciones aún.</p>
+      {% endif %}
+
+      <div class="mt-3">
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button class="btn btn-primary" name="guardar_comentario">Guardar</button>
+        </form>
+      </div>
+    </li>
+  </ul>
+
+  <!-- BOTONES DE ACCIÓN -->
+  <div class="mt-4 d-flex gap-2 flex-wrap mb-2">
+
+    <!-- EDITAR OTM -->
+    {% if es_admin %}
+    <button class="btn btn-primary" onclick="abrirPopup('popupEditarOTM')">
+      Editar OTM
+    </button>
+    {% endif %}
+
+    <!-- ELIMINAR OTM -->
+    {% if es_admin %}
+    <button class="btn btn-danger" onclick="abrirPopup('popupEliminarOTM')">
+      Eliminar OTM
+    </button>
+    {% endif %}
+
+    <a href="{% url 'tareas_otm' otm.id %}" class="btn btn-info">Tareas</a>
+    <a href="{% url 'materiales_otm' otm.id %}" class="btn btn-warning">Materiales</a>
+   
+  </div>
+   <a href="{% url 'resumen_otm' otm.id %}" class="btn btn-secondary">Resumen</a>
+    <a href="{% url 'dashboard_otm' %}" class="btn btn-dark">Volver</a>
+
+</div>
+
+<!-- POPUP EDITAR OTM -->
+{% if es_admin %}
+<div class="popup-overlay" id="popupEditarOTM" style="display:none;">
+  <div class="popup-box">
+    <span class="popup-close" onclick="cerrarPopup('popupEditarOTM')">X</span>
+
+    <h4>Editar OTM #{{ otm.id }}</h4>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form_editar.as_p }}
+      <button type="submit" name="editar_otm_popup" class="btn btn-primary">Guardar cambios</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<!-- POPUP ELIMINAR OTM -->
+{% if es_admin %}
+<div class="popup-overlay" id="popupEliminarOTM" style="display:none;">
+  <div class="popup-box">
+    <span class="popup-close" onclick="cerrarPopup('popupEliminarOTM')">X</span>
+
+    <h4 class="text-danger">Eliminar OTM #{{ otm.id }}</h4>
+    <p>¿Estás seguro de eliminar esta OTM? Esta acción no se puede deshacer.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" name="eliminar_otm_popup" class="btn btn-danger">Eliminar</button>
+      <button type="button" class="btn btn-secondary" onclick="cerrarPopup('popupEliminarOTM')">Cancelar</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'dashboard.js' %}"></script>
+{% endblock %}

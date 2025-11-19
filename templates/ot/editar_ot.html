@@ -1,0 +1,16 @@
+{% extends "ot/base.html" %}
+{% block title %}Editar OT #{{ ot.id }}{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Editar Orden de Trabajo #{{ ot.id }}</h2>
+
+    <div class="card card-body mt-3">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            <a href="{% url 'ot_detalle' ot.id %}" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
