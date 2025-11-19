@@ -37,9 +37,10 @@ MESSAGE_TAGS = {
 SECRET_KEY = 'django-insecure-n6&#3k&!v^kfy%qttsv(ru!!u47x93ocxu=kn#h9gieddt5)7_'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = ['*']
+
+ALLOWED_HOSTS = ['3.12.22.137']
 
 
 # Application definition
@@ -51,10 +52,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rdserviciosApp',
     'usuarios',
-    'otApp',
-    'otcApp.apps.OtcappConfig',
-    'otmApp.apps.OtmappConfig',
+    'otApp'
 ]
 
 MIDDLEWARE = [
@@ -92,10 +92,18 @@ WSGI_APPLICATION = 'rdservicios.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'taller2025',  # Nombre de la base de datos en RDS
+        'USER': 'admin',       # Usuario de la base de datos
+        'PASSWORD': 'taller2025',  # Contraseña del usuario
+        'HOST': 'database-1.c5u64g4eoqud.us-east-2.rds.amazonaws.com',  # Endpoint de RDS
+        'PORT': '3306',        # Puerto por defecto de MySQL
+        'OPTIONS': {
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
     }
 }
+
 
 
 # Password validation
@@ -130,13 +138,13 @@ USE_L10N = True
 
 USE_TZ = True
 
-
-
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [STATIC_DIR]
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # carpeta destino para collectstatic
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
